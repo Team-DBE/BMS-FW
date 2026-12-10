@@ -6,8 +6,8 @@
 #include "esp_netif.h"
 #include "nvs_flash.h"
 
-#define WIFI_SSID "son"
-#define WIFI_PASSWORD "33483348"
+#define WIFI_SSID "YOUR_SSID"
+#define WIFI_PASSWORD "YOUR_PASSWORD"
 
 static const char *TAG = "wifi";
 

@@ -1,32 +1,38 @@
-# _Sample project_
+# BMS-FW
 
-(See the README.md file in the upper level 'examples' directory for more information about examples.)
+배터리 온도를 재고, 너무 뜨겁거나 차가워지면 LED와 부저로 바로 알려 주는 ESP32 펌웨어입니다.
+배터리 과열을 미리 확인하고 예방하는 것을 목표로 만들었습니다.
 
-This is the simplest buildable example. The example is used by command `idf.py create-project`
-that copies the project to user specified path and set it's name. For more information follow the [docs page](https://docs.espressif.com/projects/esp-idf/en/latest/api-guides/build-system.html#start-a-new-project)
+- 기간: 2025.12 ~ 2026.02
+- 인원: 팀 3명
+- 담당(손서원): 하드웨어 회로 설계(KiCad)와 펌웨어
 
+## 동작
 
+1. NTC 서미스터 전압을 ADC1 채널 3에서 20번 읽어 평균을 냅니다.
+2. 분압 저항(10kΩ)으로 NTC 저항값을 구하고, Beta 공식(B = 3950)으로 섭씨 온도를 계산합니다.
+3. 시프트 레지스터로 3자리 7세그먼트에 온도를 표시합니다.
+4. 60°C 이상이거나 -5°C 이하이면 LED와 부저를 켭니다. 측정은 1초마다 반복합니다.
 
-## How to use example
-We encourage the users to use the example as a template for the new projects.
-A recommended way is to follow the instructions on a [docs page](https://docs.espressif.com/projects/esp-idf/en/latest/api-guides/build-system.html#start-a-new-project).
+## 구조
 
-## Example folder contents
+| 폴더 | 하는 일 |
+| --- | --- |
+| `main` | Wi-Fi 연결 후 측정 루프 시작 |
+| `components/NTC_client` | ADC 평균, 저항·온도 계산, 경고 판단 |
+| `components/display_client` | 7세그먼트 표시 (시프트 레지스터 출력) |
+| `components/LED_client` | 경고 LED (GPIO 5) |
+| `components/BUZZER_client` | 경고 부저 (GPIO 2) |
+| `components/wifi_client` | Wi-Fi 연결 |
+| `components/websocket_client` | 서버로 상태를 보내기 위한 웹소켓 클라이언트 (서버 주소를 정하지 않아 아직 `main`에서 호출하지 않음) |
 
-The project **sample_project** contains one source file in C language [main.c](main/main.c). The file is located in folder [main](main).
+## 빌드
 
-ESP-IDF projects are built using CMake. The project build configuration is contained in `CMakeLists.txt`
-files that provide set of directives and instructions describing the project's source files and targets
-(executable, library, or both). 
+ESP-IDF 환경에서 빌드합니다.
 
-Below is short explanation of remaining files in the project folder.
-
+```bash
+idf.py set-target esp32
+idf.py build flash monitor
 ```
-├── CMakeLists.txt
-├── main
-│   ├── CMakeLists.txt
-│   └── main.c
-└── README.md                  This is the file you are currently reading
-```
-Additionally, the sample project contains Makefile and component.mk files, used for the legacy Make based build system. 
-They are not used or needed when building with CMake and idf.py.
+
+Wi-Fi 이름과 비밀번호는 `components/wifi_client/wifi_client.c`의 `WIFI_SSID`, `WIFI_PASSWORD`에 직접 넣어 주세요.
